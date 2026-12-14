@@ -1,0 +1,30 @@
+services:
+  edge-inference-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: tata-edge-defect-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models
+      - ./reports:/app/reports
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 4G
+
+  qa-dashboard-ui:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ui
+    container_name: tata-edge-defect-ui
+    ports:
+      - "8501:8501"
+    environment:
+      - INFERENCE_API_URL=http://edge-inference-api:8000
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      - edge-inference-api
